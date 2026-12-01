@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>よりみちカフェ</title>
     <link rel="stylesheet" href="style.css">
+    <script src="https://static.spearly.com/js/cms.js" defer></script>
 </head>
 <body>
 
@@ -28,6 +29,17 @@
         <h2>まるで友達の家に遊びに来たような</h2>
         <p>ホッとくつろげる空間をあなたに</p>
     </div>
+</section>
+
+<section id="news">
+    <h2>News</h2>
+
+    <news-list>
+        <div class="news-card">
+            <h3>{%= news_title %}</h3>
+            <p>{%= news_description %}</p>
+        </div>
+    </news-list>
 </section>
 
 <section id="about">
@@ -113,7 +125,7 @@
 
     <p>
         鹿児島県鹿児島市荒田1丁目16-7<br>
-        イイテラス1001
+        イイテラス1001(10階)
     </p>
 
     <p>
@@ -138,6 +150,8 @@
 <footer>
     <p>&copy; 2026 よりみちカフェ</p>
 </footer>
+
+<script>window.addEventListener('DOMContentLoaded',()=>{const t=document.querySelectorAll(':not(:defined)');for(const e of t) {e.style.visibility="hidden";}; window.spearly.config.AUTH_KEY="S4WejGOvm5S6Q5JjWgnUzT84UyTjHCWNHmMMyEVBlYA"},{once:true})</script>
 
 </body>
 </html>
