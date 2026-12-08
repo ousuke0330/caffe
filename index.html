@@ -1,11 +1,11 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
+    <script src="https://static.spearly.com/js/cms.js" defer></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>よりみちカフェ</title>
     <link rel="stylesheet" href="style.css">
-    <script src="https://static.spearly.com/js/cms.js" defer></script>
 </head>
 <body>
 
@@ -40,6 +40,14 @@
             <p>{%= news_description %}</p>
         </div>
     </news-list>
+
+    <p id="news-empty" class="news-empty" hidden>現在お知らせはありません。</p>
+</section>
+
+<section id="cafeyorimiti">
+    <h2>お知らせ</h2>
+
+    <ul id="cafeyorimiti-list"></ul>
 </section>
 
 <section id="about">
@@ -152,6 +160,74 @@
 </footer>
 
 <script>window.addEventListener('DOMContentLoaded',()=>{const t=document.querySelectorAll(':not(:defined)');for(const e of t) {e.style.visibility="hidden";}; window.spearly.config.AUTH_KEY="S4WejGOvm5S6Q5JjWgnUzT84UyTjHCWNHmMMyEVBlYA"},{once:true})</script>
+
+<script>
+// お知らせが取得できない・0件のときは、メッセージを表示する
+window.addEventListener('load', () => {
+    const list = document.querySelector('news-list');
+    const empty = document.getElementById('news-empty');
+    if (!list || !empty) return;
+
+    const update = () => {
+        // 値が入ったカード(未置換の {%= %} を含まないもの)があるか
+        const hasItem = [...list.querySelectorAll('.news-card')]
+            .some(c => c.textContent.trim() && !c.textContent.includes('{%='));
+        list.style.display = hasItem ? '' : 'none';
+        empty.hidden = hasItem;
+    };
+
+    // 取得に時間がかかる場合に備えて、数秒待ってから判定し、その後の変化にも追従する
+    setTimeout(() => {
+        update();
+        new MutationObserver(update).observe(list, {childList: true, subtree: true});
+    }, 3000);
+});
+</script>
+
+<script>
+// 「お知らせ」: News とは別プロジェクトのため、Spearly API を直接呼んで表示する
+(async () => {
+    const KEY = 'q6KnCwCnpHeZCYNwGaYOQWTm7KdfBpAxOSGrxYC0eNI';
+    const list = document.getElementById('cafeyorimiti-list');
+    if (!list) return;
+
+    const clean = html => {
+        // 本文のHTMLから script と style 属性(白っぽい文字色など)を取り除く
+        const t = document.createElement('template');
+        t.innerHTML = html;
+        t.content.querySelectorAll('script').forEach(e => e.remove());
+        t.content.querySelectorAll('[style]').forEach(e => e.removeAttribute('style'));
+        return t.innerHTML;
+    };
+
+    try {
+        const res = await fetch('https://api.spearly.com/content_types/cafeyorimiti/contents?offset=0&limit=10&order=desc&order_by=latest', {
+            headers: { Authorization: 'Bearer ' + KEY, Accept: 'application/vnd.spearly.v2+json' }
+        });
+        if (!res.ok) throw new Error(res.status);
+        const json = await res.json();
+
+        json.data.forEach(item => {
+            const f = {};
+            item.attributes.fields.data.forEach(x => { f[x.attributes.identifier] = x.attributes.value; });
+
+            const li = document.createElement('li');
+            const title = document.createElement('p');
+            title.textContent = f.txt || '';
+            const body = document.createElement('div');
+            body.innerHTML = clean(f.r_txt || '');
+            const day = document.createElement('p');
+            day.textContent = f.day || '';
+            li.append(title, body, day);
+            list.appendChild(li);
+        });
+        if (!json.data.length) list.remove();
+    } catch (e) {
+        console.log('お知らせを取得できませんでした', e);
+        list.remove();
+    }
+})();
+</script>
 
 </body>
 </html>

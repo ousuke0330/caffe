@@ -123,6 +123,39 @@ news-list{
     color:#6b4f3f;
 }
 
+#cafeyorimiti ul{
+    list-style:none;
+    max-width:600px;
+    margin:0 auto;
+    padding:0;
+    display:grid;
+    gap:20px;
+}
+
+#cafeyorimiti li{
+    background:white;
+    padding:25px;
+    border-radius:12px;
+    box-shadow:0 2px 10px rgba(0,0,0,0.1);
+    color:#6b4f3f;
+}
+
+#cafeyorimiti li p + div,
+#cafeyorimiti li div + p{
+    margin-top:10px;
+}
+
+.news-empty{
+    max-width:500px;
+    margin:0 auto;
+    background:white;
+    padding:20px;
+    text-align:center;
+    color:#6b4f3f;
+    border-radius:12px;
+    box-shadow:0 2px 10px rgba(0,0,0,0.1);
+}
+
 .gallery{
     display:grid;
     grid-template-columns:repeat(2,1fr);
